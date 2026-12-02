@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart E-Cycle — E-Waste Facility Locator</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Smart E-Cycle</span>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <button type="button" class="nav-link active" data-view="locator">Facilities</button>
+      <button type="button" class="nav-link" data-view="pickup">Schedule Pickup</button>
+      <button type="button" class="nav-link" data-view="guidelines">Disposal Info</button>
+    </nav>
+
+    <button type="button" id="openAddBtn" class="btn btn-outline">+ Add Center</button>
+  </header>
+
+  <!-- View 1: Map & Facility Directory -->
+  <main id="view-locator" class="view active">
+    <div class="locator-layout">
+      <aside class="sidebar">
+        <div class="controls">
+          <div class="search-row">
+            <input type="text" id="searchInput" placeholder="Search center, locality, or CPCB ID...">
+          </div>
+
+          <div class="filter-row">
+            <select id="cityFilter" aria-label="Filter by city">
+              <option value="All">All Cities</option>
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Indore">Indore</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Delhi-NCR">Delhi-NCR</option>
+              <option value="Pune">Pune</option>
+              <option value="Hyderabad">Hyderabad</option>
+            </select>
+            <button type="button" id="locateBtn" class="btn btn-secondary">Use GPS</button>
+          </div>
+
+          <div class="category-bar" id="categoryBar">
+            <button type="button" class="tag active" data-cat="All">All</button>
+            <button type="button" class="tag" data-cat="IT & Laptops">IT &amp; Laptops</button>
+            <button type="button" class="tag" data-cat="Mobiles">Mobiles</button>
+            <button type="button" class="tag" data-cat="Batteries">Batteries</button>
+            <button type="button" class="tag" data-cat="Appliances">Appliances</button>
+            <button type="button" class="tag" data-cat="Bulk / Office">Bulk / Office</button>
+          </div>
+
+          <div class="results-meta">
+            <span id="resultCount">0 centers</span>
+            <span id="locationStatus" class="muted"></span>
+          </div>
+        </div>
+
+        <div id="facilityList" class="facility-list"></div>
+      </aside>
+
+      <section class="map-wrap">
+        <div id="map"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- View 2: Pickup / Drop-off Request -->
+  <main id="view-pickup" class="view">
+    <div class="container">
+      <div class="page-head">
+        <h1>Schedule E-Waste Collection</h1>
+        <p>Book a doorstep pickup or register a drop-off at an authorized recycling center.</p>
+      </div>
+
+      <div class="two-col">
+        <section class="panel">
+          <h2>Request Details</h2>
+          <form id="pickupForm" class="form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="reqName">Full Name</label>
+                <input type="text" id="reqName" required placeholder="Your name">
+              </div>
+              <div class="field">
+                <label for="reqPhone">Phone Number</label>
+                <input type="tel" id="reqPhone" required placeholder="+91 98765 43210">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="reqFacility">Recycling Center</label>
+                <select id="reqFacility" required></select>
+              </div>
+              <div class="field">
+                <label for="reqMode">Collection Type</label>
+                <select id="reqMode">
+                  <option value="Doorstep Pickup">Doorstep Pickup</option>
+                  <option value="Self Drop-off">Self Drop-off</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid three">
+              <div class="field">
+                <label for="reqCategory">Waste Category</label>
+                <select id="reqCategory">
+                  <option value="IT & Laptops">IT &amp; Laptops</option>
+                  <option value="Mobiles">Mobiles</option>
+                  <option value="Batteries">Batteries</option>
+                  <option value="Appliances">Appliances</option>
+                  <option value="Bulk / Office">Bulk / Office</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reqWeight">Approx. Weight (kg)</label>
+                <input type="number" id="reqWeight" min="0.5" step="0.5" value="2.5" required>
+              </div>
+              <div class="field">
+                <label for="reqDate">Preferred Date</label>
+                <input type="date" id="reqDate" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="reqItems">Items List</label>
+              <input type="text" id="reqItems" required placeholder="e.g. 1 old laptop, 2 phones, chargers">
+            </div>
+
+            <div class="field">
+              <label for="reqAddress">Pickup Address / Notes</label>
+              <textarea id="reqAddress" rows="3" required placeholder="House/Flat no., street, landmark, city, PIN"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Submit Request</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Saved Requests</h2>
+            <span id="requestSummary" class="muted"></span>
+          </div>
+          <div id="requestsList" class="requests-list"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- View 3: Guidelines & Disposal Info -->
+  <main id="view-guidelines" class="view">
+    <div class="container">
+      <div class="page-head">
+        <h1>E-Waste Disposal Guidelines</h1>
+        <p>Basic compliance rules under India's E-Waste (Management) Rules and preparation steps before handing over devices.</p>
+      </div>
+
+      <div class="panel">
+        <h2>What Authorized Centers Accept</h2>
+        <table class="info-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Accepted Items</th>
+              <th>Handling Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>IT &amp; Telecom</td>
+              <td>Laptops, desktops, routers, monitors, printers, keyboards</td>
+              <td>Wipe hard drives and remove external storage before handover.</td>
+            </tr>
+            <tr>
+              <td>Mobile Devices</td>
+              <td>Smartphones, tablets, chargers, power banks, earphones</td>
+              <td>Sign out of accounts and remove SIM / SD cards.</td>
+            </tr>
+            <tr>
+              <td>Batteries</td>
+              <td>Li-ion packs, UPS batteries, AA/AAA rechargeable cells</td>
+              <td>Do not crush or puncture; tape exposed terminals if loose.</td>
+            </tr>
+            <tr>
+              <td>Home Appliances</td>
+              <td>Microwaves, mixers, irons, fans, small kitchen electronics</td>
+              <td>Keep cords tied; bulky items may require scheduled pickup.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Before You Recycle — Checklist</h2>
+          <span id="checkStatus" class="muted">0 of 5 checked</span>
+        </div>
+        <ul class="checklist" id="checklist">
+          <li><label><input type="checkbox"> Back up important files, photos, and contacts.</label></li>
+          <li><label><input type="checkbox"> Sign out of Google, Apple ID, UPI, and banking apps.</label></li>
+          <li><label><input type="checkbox"> Remove SIM cards, memory cards, and USB receivers.</label></li>
+          <li><label><input type="checkbox"> Run a factory reset on phones, tablets, and laptops.</label></li>
+          <li><label><input type="checkbox"> Store damaged or swollen batteries separately in a dry box.</label></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal: Add New Facility -->
+  <div id="addModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="addModalTitle">Add Recycling Center</h2>
+        <button type="button" class="close-btn" id="closeAddBtn" aria-label="Close">&times;</button>
+      </div>
+      <form id="addFacilityForm" class="form">
+        <div class="field">
+          <label for="addName">Center Name</label>
+          <input type="text" id="addName" required>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="addCity">City</label>
+            <input type="text" id="addCity" required placeholder="e.g. Indore">
+          </div>
+          <div class="field">
+            <label for="addCpcb">CPCB Registration ID</label>
+            <input type="text" id="addCpcb" required placeholder="e.g. CPCB-MP-0112">
+          </div>
+        </div>
+        <div class="field">
+          <label for="addAddress">Address</label>
+          <input type="text" id="addAddress" required>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="addLat">Latitude</label>
+            <input type="number" step="any" id="addLat" required placeholder="22.7196">
+          </div>
+          <div class="field">
+            <label for="addLng">Longitude</label>
+            <input type="number" step="any" id="addLng" required placeholder="75.8577">
+          </div>
+        </div>
+        <div class="field">
+          <label for="addPhone">Phone</label>
+          <input type="tel" id="addPhone" required placeholder="+91 ...">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="cancelAddBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Center</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Receipt Print View -->
+  <div id="receiptModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div id="printArea" class="receipt">
+        <div class="receipt-top">
+          <div>
+            <strong>Smart E-Cycle</strong>
+            <div class="muted">E-Waste Collection Acknowledgment</div>
+          </div>
+          <span id="recId" class="mono"></span>
+        </div>
+        <dl class="receipt-grid">
+          <div><dt>Submitted By</dt><dd id="recName"></dd></div>
+          <div><dt>Phone</dt><dd id="recPhone"></dd></div>
+          <div><dt>Facility</dt><dd id="recFacility"></dd></div>
+          <div><dt>Date &amp; Mode</dt><dd id="recDate"></dd></div>
+          <div><dt>Category</dt><dd id="recCategory"></dd></div>
+          <div><dt>Est. Weight</dt><dd id="recWeight"></dd></div>
+          <div class="full"><dt>Items</dt><dd id="recItems"></dd></div>
+          <div class="full"><dt>Address</dt><dd id="recAddress"></dd></div>
+        </dl>
+      </div>
+      <div class="form-actions no-print">
+        <button type="button" class="btn btn-secondary" id="closeReceiptBtn">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
