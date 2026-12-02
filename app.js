@@ -1,4 +1,4 @@
-let facilities = loadJSON("ewaste_facilities", INITIAL_FACILITIES);
+let facilities = loadJSON("ewaste_facilities_v2", INITIAL_FACILITIES);
 let requests = loadJSON("ewaste_requests", []);
 let selectedCategory = "All";
 let userCoords = null;
@@ -251,7 +251,7 @@ function setupForms() {
     };
 
     facilities.unshift(newCenter);
-    localStorage.setItem("ewaste_facilities", JSON.stringify(facilities));
+    localStorage.setItem("ewaste_facilities_v2", JSON.stringify(facilities));
     populateFacilityDropdown();
     renderFacilities();
     map.setView([newCenter.lat, newCenter.lng], 13);

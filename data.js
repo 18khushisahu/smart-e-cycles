@@ -1,6 +1,30 @@
 // Initial list of CPCB-registered e-waste recycling and collection centers
 const INITIAL_FACILITIES = [
   {
+    id: 13,
+    name: "Bhopal Green E-Waste Recyclers",
+    city: "Bhopal",
+    address: "Sector H, Govindpura Industrial Area, Bhopal, MP",
+    lat: 23.2615,
+    lng: 77.4562,
+    cpcbId: "CPCB-MP-0029",
+    phone: "+91 755 258 4412",
+    hours: "9:30 AM - 6:00 PM",
+    categories: ["IT & Laptops", "Mobiles", "Batteries", "Bulk / Office"]
+  },
+  {
+    id: 14,
+    name: "MP Nagar E-Collection Hub",
+    city: "Bhopal",
+    address: "Zone II, Maharana Pratap Nagar, Bhopal, MP",
+    lat: 23.2313,
+    lng: 77.4326,
+    cpcbId: "CPCB-MP-0094",
+    phone: "+91 755 427 8910",
+    hours: "10:00 AM - 6:30 PM",
+    categories: ["Mobiles", "IT & Laptops", "Batteries", "Appliances"]
+  },
+  {
     id: 1,
     name: "E-Parisaraa Collection Center",
     city: "Bengaluru",
@@ -148,6 +172,7 @@ const INITIAL_FACILITIES = [
 
 const CITY_VIEWS = {
   "All": [21.15, 79.08, 5],
+  "Bhopal": [23.2599, 77.4126, 12],
   "Bengaluru": [12.9716, 77.5946, 11],
   "Indore": [22.7196, 75.8577, 12],
   "Mumbai": [19.15, 72.90, 11],
